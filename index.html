@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEARSHOP – Find it nearby</title>
+<style>
+:root{--green:#087f5b;--dark:#10231d;--muted:#66756f;--bg:#f4f8f5;--line:#e1e9e4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--dark)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1180px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:24px;font-weight:900;color:var(--green);letter-spacing:-1px}
+.brand span{color:var(--dark)}
+button,.btn{border:0;border-radius:11px;padding:12px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary,.btn.secondary{background:#e8f2ed;color:var(--green)}
+button.danger{background:#b42318}
+main{max-width:1080px;margin:22px auto;padding:0 16px}
+.hero{background:linear-gradient(120deg,#073b2d,#0b8a63);color:#fff;border-radius:22px;padding:32px;margin-bottom:20px}
+.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}
+.hero p{margin:0;color:#d9f5e9}
+.panel,.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:0 7px 22px #173d2b0a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd8d1;border-radius:11px;margin:6px 0 12px;font:inherit;background:#fff}
+label{font-size:13px;font-weight:700;color:#40524a}
+h2{font-size:21px;margin:0 0 14px}
+h3{margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.product{display:grid;grid-template-columns:105px 1fr;gap:14px;align-items:center}
+.product img{width:105px;height:105px;object-fit:cover;border-radius:12px;background:#edf2ef}
+.pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#e7f6ef;color:#087f5b;font-size:12px;font-weight:700}
+.stat{font-size:27px;font-weight:800;color:var(--green)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.notice{padding:12px;border-radius:10px;background:#fff8e6;color:#815b00;font-size:13px;margin:10px 0}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+.search-panel{padding:22px;margin-top:18px}
+.search-panel h2{font-size:23px;margin-bottom:5px}
+.search-line{display:flex;gap:10px;margin-top:14px}
+.search-line input{margin:0;min-width:0;min-height:52px;border-radius:13px;font-size:16px;flex:1}
+.search-button{min-width:145px;border-radius:13px;font-size:15px}
+.results-list{display:grid;gap:13px;margin:14px 0 24px}
+.result-card{display:grid;grid-template-columns:145px minmax(0,1fr);gap:17px;padding:15px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 7px 22px #173d2b0a}
+.result-photo img{display:block;width:145px;height:145px;object-fit:cover;border-radius:13px;background:#edf2ef}
+.result-info{min-width:0;display:flex;flex-direction:column;gap:7px}
+.result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.result-top h3{font-size:19px;margin:2px 0}
+.result-price{font-size:22px;font-weight:850;color:var(--green)}
+.result-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#42564c}
+.result-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.result-actions button,.directions-link{min-height:42px;border-radius:11px;padding:10px 15px;font-size:13px}
+.call-button{background:var(--green)}
+.directions-link{display:inline-flex;align-items:center;background:#f0f5f2;color:#285b48;text-decoration:none;font-weight:700}
+.loading,.empty-state{padding:25px;text-align:center;background:#fff;border:1px dashed #cbdad1;border-radius:15px;color:var(--muted)}
+@media(max-width:650px){
+ .nav{padding:11px 12px}.brand{font-size:21px}
+ .nav button{padding:9px 10px;font-size:12px}
+ main{padding:0 12px;margin:14px auto 28px}
+ .hero{border-radius:18px;padding:23px 19px}
+ .hero h1{font-size:29px;line-height:1.12}
+ .hero p{font-size:14px;line-height:1.5}
+ .search-panel{padding:16px}
+ .search-panel h2{font-size:20px}
+ .search-line{flex-direction:column}
+ .search-button{width:100%;min-height:48px}
+ .result-card{grid-template-columns:90px minmax(0,1fr);gap:11px;padding:11px;border-radius:15px}
+ .result-photo img{width:90px;height:105px;border-radius:10px}
+ .result-top{display:block}
+ .result-top h3{font-size:16px;margin-bottom:6px}
+ .result-price{font-size:19px}
+ .result-meta{display:grid;gap:4px;font-size:12px}
+ .result-info .muted{font-size:12px;line-height:1.4}
+ .result-actions{gap:7px}
+ .result-actions button,.directions-link{flex:1;justify-content:center;padding:9px 7px;min-height:40px;font-size:12px}
+ .panel{padding:15px}
+}
+@media(max-width:370px){
+ .result-card{grid-template-columns:76px minmax(0,1fr);gap:9px}
+ .result-photo img{width:76px;height:92px}
+ .result-actions{flex-direction:column}
+ .result-actions>*{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="nav">
+<div class="brand">NEAR<span>SHOP</span></div>
+<div class="row" style="flex:0">
+<button class="secondary" onclick="showAuth()">Login / Register</button>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<h1>Find what you need. Nearby.</h1>
+<p>Discover products, prices and local shops around you.</p>
+</section>
+
+<section id="auth" class="panel">
+<h2>Welcome to NEARSHOP</h2>
+<div class="tabs">
+<button id="tabLogin" onclick="setAuthMode('login')">Login</button>
+<button id="tabRegister" class="secondary" onclick="setAuthMode('register')">Create account</button>
+</div>
+<div class="row">
+<div>
+<label>Account type</label>
+<select id="role">
+<option value="customer">Customer</option>
+<option value="shop">Shopkeeper</option>
+</select>
+</div>
+<div id="nameWrap">
+<label>Your name</label>
+<input id="name" placeholder="Full name">
+</div>
+</div>
+<div id="shopFields" class="hidden">
+<label>Shop name</label>
+<input id="shopName" placeholder="Your shop name">
+<div class="row">
+<div><label>Category</label><input id="category" placeholder="Grocery, mobile, clothing..."></div>
+<div><label>Shop address</label><input id="address" placeholder="Area, city"></div>
+</div>
+<button type="button" class="secondary" onclick="captureShopLocation()">Use current shop location</button>
+<p id="shopLocationMsg" class="muted">Optional, but needed to show accurate distance to customers.</p>
+</div>
+<label>Mobile number</label>
+<input id="mobile" type="tel" maxlength="10" placeholder="10-digit mobile number">
+<label>Password (minimum 6 characters)</label>
+<input id="password" type="password" placeholder="Create or enter password">
+<button onclick="submitAuth()">Continue</button>
+<p id="authMsg" class="muted"></p>
+<div class="notice">Customer account ke liye naam aur mobile number required hai. Mobile OTP verification is not enabled in this first version.</div>
+</section>
+
+<section id="customerView" class="hidden">
+<div class="panel search-panel">
+<h2>Find products near you</h2>
+<p class="muted">Compare nearby shops, prices and distance in one search.</p>
+<div class="search-line">
+<input id="query" placeholder="Search product: milk, charger, school bag..." aria-label="Search products" onkeydown="if(event.key==='Enter')getLocationAndSearch()">
+<button class="search-button" onclick="getLocationAndSearch()">Search</button>
+</div>
+<div class="row" style="margin-top:10px;max-width:360px">
+<label for="sortResults">Sort results</label>
+<select id="sortResults" onchange="getLocationAndSearch()" style="margin:0">
+<option value="best">Recommended</option><option value="price">Lowest price</option><option value="distance">Nearest first</option>
+</select>
+</div>
+<p class="muted" id="locationStatus">Allow location to see distance. If unavailable, products will still appear.</p>
+</div>
+<div id="results" class="results-list"></div>
+
+<div class="panel">
+<h2>Nearby shop alerts</h2>
+<p class="muted">Enable only if you want participating nearby shops to see an approximate nearby-customer signal. Your phone number is never shown through this feature.</p>
+<label>Products/categories you are interested in</label>
+<input id="interests" placeholder="e.g. charger, grocery, books">
+<label><input id="nearbyOpt" type="checkbox" style="width:auto"> I agree to share my approximate live location with matching nearby shops while this website is active.</label>
+<button onclick="togglePresence()">Save nearby visibility</button>
+<p id="presenceMsg" class="muted"></p>
+</div>
+<div class="panel">
+<h2>My requests</h2>
+<div id="myRequests" class="muted">Requests will appear here.</div>
+</div>
+</section>
+
+<section id="shopView" class="hidden">
+<div class="grid">
+<div class="panel">
+<div class="muted">Shop dashboard</div>
+<h2 id="shopWelcome">Your shop</h2>
+<p class="muted">Keep product stock and prices up to date so customers see accurate information.</p>
+</div>
+<div class="panel">
+<h2>Nearby customer alerts</h2>
+<label>Search radius</label>
+<select id="shopRadius">
+<option value="1">1 km</option>
+<option value="2" selected>2 km</option>
+<option value="5">5 km</option>
+</select>
+<button onclick="loadNearbyCustomers()">Refresh nearby customers</button>
+<div id="nearbyCustomers" class="muted" style="margin-top:10px">No nearby alerts loaded.</div>
+</div>
+</div>
+<div class="panel">
+<h2>Add / update product</h2>
+<input id="editProductId" type="hidden">
+<div class="row">
+<div><label>Product name</label><input id="pName" placeholder="Product name"></div>
+<div><label>Brand</label><input id="pBrand" placeholder="Brand (optional)"></div>
+</div>
+<div class="row">
+<div><label>Price (₹)</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="0"></div>
+<div><label>Available quantity</label><input id="pQty" type="number" min="0" step="1" placeholder="0"></div>
+</div>
+<label>Description</label>
+<textarea id="pDesc" rows="2" placeholder="Details (optional)"></textarea>
+<label>Product photo</label>
+<input id="pImageFile" type="file" accept="image/png,image/jpeg,image/webp">
+<input id="pImageUrl" placeholder="Image URL (or upload above)">
+<div class="row">
+<button onclick="saveProduct()">Save product</button>
+<button class="secondary" onclick="resetProductForm()">Clear</button>
+</div>
+<p class="muted" id="productMsg"></p>
+</div>
+<div class="panel"><h2>My products</h2><div id="myProducts" class="grid"></div></div>
+<div class="panel"><h2>Customer requests</h2><div id="shopRequests"></div></div>
+</section>
+</main>
+
+<footer>NEARSHOP · Local discovery platform · Share location and contact details only with your permission.</footer>
+
+<script>
+// FastAPI serves the website and API together in production. For VS Code Live Server,
+// automatically connect to the local FastAPI port 8000. An explicit ?api=... still wins.
+const isLiveServer=['5500','5501','5502','5503'].includes(location.port);
+const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'http://127.0.0.1:8000':'')).replace(/\/$/,'');
+function apiUrl(url){return API_BASE+url;}
+let token=localStorage.getItem('nearshop_token')||'',me=null,currentLat=null,currentLng=null,shopLat=null,shopLng=null,authMode='login';
+const $=id=>document.getElementById(id);
+async function readResponse(r){const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch{d={detail:`Server returned non-JSON response (HTTP ${r.status}). Check that FastAPI is running at ${API_BASE||location.origin}.`}}if(!r.ok)throw new Error(d.detail||`Request failed (HTTP ${r.status})`);return d;}
+async function api(url,opts={}){opts.headers={...(opts.headers||{}),...(token?{'Authorization':'Bearer '+token}:{})};return readResponse(await fetch(apiUrl(url),opts));}
+function setAuthMode(mode){
+ authMode=mode;
+ $('nameWrap').classList.toggle('hidden',mode==='login');
+ $('shopFields').classList.toggle('hidden',mode==='login'||$('role').value!=='shop');
+ $('tabLogin').className=mode==='login'?'':'secondary';
+ $('tabRegister').className=mode==='register'?'':'secondary';
+}
+$('role').addEventListener('change',()=>{$('shopFields').classList.toggle('hidden',authMode==='login'||$('role').value!=='shop')});
+function showAuth(){$('auth').classList.remove('hidden');$('auth').scrollIntoView({behavior:'smooth'})}
+
+async function submitAuth(){
+ let msg=$('authMsg');msg.textContent='Please wait...';
+ try{
+  let payload={role:$('role').value,name:$('name').value.trim(),mobile:$('mobile').value.trim(),password:$('password').value,shop_name:$('shopName').value.trim(),category:$('category').value.trim(),address:$('address').value.trim(),lat:shopLat,lng:shopLng};
+  let d=await api(authMode==='register'?'/api/register':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(authMode==='register'?payload:{mobile:payload.mobile,password:payload.password})});
+  token=d.token;localStorage.setItem('nearshop_token',token);await loadMe();msg.textContent='';
+ }catch(e){msg.textContent=e.message}
+}
+async function loadMe(){
+ try{
+  me=await api('/api/me');
+  $('auth').classList.add('hidden');
+  $('customerView').classList.toggle('hidden',me.role!=='customer');
+  $('shopView').classList.toggle('hidden',me.role!=='shop');
+  if(me.role==='shop'){
+   $('shopWelcome').textContent=me.shop_name||me.name;
+   await loadMyProducts();await loadShopRequests();startShopRefresh();
+  }else if(me.role==='customer'){await loadMyRequests()}
+ }catch(e){
+  token='';localStorage.removeItem('nearshop_token');me=null;$('auth').classList.remove('hidden');
+ }
+}
+function logout(){
+ if(token)api('/api/presence',{method:'POST',body:JSON.stringify({lat:currentLat||0,lng:currentLng||0,share_nearby:false,interests:''})}).catch(()=>{});
+ token='';me=null;localStorage.removeItem('nearshop_token');
+ $('customerView').classList.add('hidden');$('shopView').classList.add('hidden');$('auth').classList.remove('hidden');
+}
+function getLocation(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation)return reject(new Error('Location is not supported'));
+  navigator.geolocation.getCurrentPosition(p=>resolve(p.coords),()=>reject(new Error('Location permission not granted')),{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+ });
+}
+async function captureShopLocation(){
+ const msg=$('shopLocationMsg');msg.textContent='Getting shop location...';
+ try{const c=await getLocation();shopLat=c.latitude;shopLng=c.longitude;msg.textContent='Shop location saved for product distance display.';}
+ catch(e){shopLat=null;shopLng=null;msg.textContent='Location not available. You can still register; distance will be unavailable.';}
+}
+
+async function getLocationAndSearch(){
+ const q=$('query').value.trim();
+ if(!q){$('query').focus();$('locationStatus').textContent='Enter a product name first.';return}
+ $('locationStatus').textContent='Finding your location and nearby shops...';
+ try{
+  const c=await getLocation();
+  currentLat=c.latitude;currentLng=c.longitude;
+  $('locationStatus').textContent='Location enabled — distance is shown from you.';
+  await searchProducts(true);
+ }catch(e){
+  $('locationStatus').textContent='Location unavailable — showing products without distance.';
+  await searchProducts(false);
+ }
+}
+
+async function searchProducts(useLoc){
+ const q=$('query').value.trim();
+ if(!q){$('query').focus();return}
+ let url='/api/products?q='+encodeURIComponent(q)+'&radius_km=20&sort='+encodeURIComponent($('sortResults')?.value||'best');
+ if(useLoc&&currentLat!==null)url+='&lat='+currentLat+'&lng='+currentLng;
+ $('results').innerHTML='<div class="loading">Searching nearby shops...</div>';
+ try{
+  const data=await api(url);
+  $('results').innerHTML=data.length?data.map(p=>`
+   <article class="result-card">
+    <div class="result-photo"><img src="${esc(p.image_url||'https://placehold.co/400x400?text=Product')}" onerror="this.src='https://placehold.co/400x400?text=Product'" alt="${esc(p.name)}"></div>
+    <div class="result-info">
+     <div class="result-top"><h3>${esc(p.name)}</h3><span class="pill">${p.shop_verified?'Verified shop':'Local shop'}</span></div>
+     <div class="result-price">₹${Number(p.price).toFixed(2)}</div>
+     <div class="result-meta"><span>📍 ${p.distance_km===null?'Distance unavailable':p.distance_km+' km away'}</span><span>🏪 ${esc(p.shop_name)}</span></div>
+     <div class="muted">${esc(p.shop_address||'Address not added')}${p.brand?' · '+esc(p.brand):''}</div>
+     <div class="result-actions">
+      <button class="call-button" onclick="callShop(${p.shop_id},'${jsq(p.shop_name)}')">Call Now</button>
+      <button class="secondary" onclick="sendRequest(${p.shop_id},${p.id},'${jsq(p.name)}')">Send Request</button>
+      ${p.shop_lat!==null&&p.shop_lng!==null?`<a class="directions-link" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.shop_lat},${p.shop_lng}">Directions</a>`:''}
+     </div>
+    </div>
+   </article>`).join(''):'<div class="empty-state"><h3>No products found</h3><p>Try another product name. Matching shop listings will appear here.</p></div>';
+ }catch(e){$('results').innerHTML='<div class="empty-state">'+esc(e.message)+'</div>'}
+}
+
+async function callShop(shopId,shopName){
+ try{
+  let r=await api('/api/shops/'+shopId);
+  if(r.mobile)location.href='tel:'+r.mobile;
+  else alert('Shop contact is not available.');
+ }catch(e){alert('Please login as a customer to call this shop.')}
+}
+async function sendRequest(shopId,productId,productName){
+ let share=confirm('Allow this shop to see your mobile number and call you about this product? Choose Cancel to keep your number private.');
+ let msg=prompt('Optional message for shopkeeper:','Is this product available now?');
+ try{
+  await api('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_id:shopId,product_id:productId,product_name:productName,message:msg||'',share_phone:share})});
+  alert('Request sent to shop.');loadMyRequests();
+ }catch(e){alert(e.message)}
+}
+async function loadMyRequests(){
+ try{
+  let d=await api('/api/my-requests');
+  $('myRequests').innerHTML=d.length?d.map(r=>`<div class="card"><b>${esc(r.product_name)}</b><div class="muted">${esc(r.shop_name)} · ${esc(r.status)}</div></div>`).join(''):'No requests yet.';
+ }catch(e){$('myRequests').textContent=e.message}
+}
+async function togglePresence(){
+ try{
+  if(!$('nearbyOpt').checked){
+   await api('/api/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:currentLat||0,lng:currentLng||0,share_nearby:false,interests:''})});
+   $('presenceMsg').textContent='Nearby visibility disabled.';return;
+  }
+  let c=await getLocation();currentLat=c.latitude;currentLng=c.longitude;
+  await api('/api/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:c.latitude,lng:c.longitude,share_nearby:true,interests:$('interests').value})});
+  $('presenceMsg').textContent='Nearby visibility enabled while this page is active.';
+  startPresenceHeartbeat();
+ }catch(e){$('presenceMsg').textContent=e.message}
+}
+let presenceTimer=null;
+function startPresenceHeartbeat(){
+ if(presenceTimer)clearInterval(presenceTimer);
+ presenceTimer=setInterval(async()=>{
+  if(!token||!me||me.role!=='customer'||!$('nearbyOpt').checked)return;
+  try{
+   let c=await getLocation();currentLat=c.latitude;currentLng=c.longitude;
+   await api('/api/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:c.latitude,lng:c.longitude,share_nearby:true,interests:$('interests').value})});
+  }catch(e){}
+ },60000);
+}
+async function loadMyProducts(){
+ try{
+  let d=await api('/api/my-products');
+  $('myProducts').innerHTML=d.length?d.map(p=>`<div class="card product"><img src="${esc(p.image_url||'https://placehold.co/300x300?text=Product')}"><div><b>${esc(p.name)}</b><div>₹${Number(p.price).toFixed(2)} · Qty ${p.quantity}</div><button class="secondary" onclick='editProduct(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Edit</button> <button class="danger" onclick="deleteProduct(${p.id})">Delete</button></div></div>`).join(''):'No products added yet.';
+ }catch(e){$('myProducts').textContent=e.message}
+}
+function editProduct(p){
+ $('editProductId').value=p.id;$('pName').value=p.name;$('pBrand').value=p.brand||'';$('pPrice').value=p.price;$('pQty').value=p.quantity;$('pDesc').value=p.description||'';$('pImageUrl').value=p.image_url||'';window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetProductForm(){['editProductId','pName','pBrand','pPrice','pQty','pDesc','pImageUrl'].forEach(id=>$(id).value='');$('pImageFile').value=''}
+async function saveProduct(){
+ let msg=$('productMsg');
+ try{
+  let image=$('pImageUrl').value.trim(),file=$('pImageFile').files[0];
+  if(file){
+   let fd=new FormData();fd.append('file',file);
+   let up=await fetch(apiUrl('/api/upload'),{method:'POST',headers:{'Authorization':'Bearer '+token},body:fd});
+   let ud=await readResponse(up);image=ud.url;
+  }
+  let payload={name:$('pName').value,brand:$('pBrand').value,price:Number($('pPrice').value),quantity:Number($('pQty').value),description:$('pDesc').value,image_url:image};
+  let id=$('editProductId').value;
+  await api(id?'/api/products/'+id:'/api/products',{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  msg.textContent='Product saved successfully.';resetProductForm();loadMyProducts();
+ }catch(e){msg.textContent=e.message}
+}
+async function deleteProduct(id){
+ if(!confirm('Delete this product?'))return;
+ try{await api('/api/products/'+id,{method:'DELETE'});loadMyProducts()}catch(e){alert(e.message)}
+}
+async function loadShopRequests(){
+ try{
+  let d=await api('/api/shop/requests');
+  $('shopRequests').innerHTML=d.length?d.map(r=>`<div class="card"><b>${esc(r.product_name)}</b><div>${esc(r.customer_name)} · ${esc(r.message||'No message')}</div><div class="muted">Status: ${esc(r.status)} · ${r.share_phone&&r.customer_mobile?'Customer mobile: '+esc(r.customer_mobile):'Customer phone hidden'}</div>${r.customer_mobile?`<a class="btn" href="tel:${encodeURIComponent(r.customer_mobile)}">Call customer</a>`:''}<button class="secondary" onclick="setRequestStatus(${r.id},'accepted')">Accept</button><button class="secondary" onclick="setRequestStatus(${r.id},'unavailable')">Unavailable</button></div>`).join(''):'No customer requests yet.';
+ }catch(e){$('shopRequests').textContent=e.message}
+}
+async function setRequestStatus(id,status){
+ try{await api('/api/shop/requests/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});loadShopRequests()}catch(e){alert(e.message)}
+}
+async function loadNearbyCustomers(){
+ try{
+  let c=await getLocation();
+  let d=await api('/api/shop/nearby-customers?lat='+c.latitude+'&lng='+c.longitude+'&radius_km='+$('shopRadius').value);
+  $('nearbyCustomers').innerHTML=d.length?d.map(x=>`<div class="card"><b>${esc(x.name)}</b><div class="muted">${x.distance_km} km · Interested in: ${esc(x.interests||'Nearby products')}</div><small>Phone hidden until customer sends a request and agrees to share it.</small></div>`).join(''):'No matching opted-in customers nearby right now.';
+ }catch(e){$('nearbyCustomers').textContent=e.message}
+}
+let shopRefreshTimer=null;
+function startShopRefresh(){
+ if(shopRefreshTimer)clearInterval(shopRefreshTimer);
+ shopRefreshTimer=setInterval(()=>{if(me&&me.role==='shop'&&!document.hidden)loadNearbyCustomers()},45000);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function jsq(s){return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' ')}
+api('/api/health').then(()=>console.info('NEARSHOP API connected:',API_BASE||location.origin)).catch(e=>console.error('NEARSHOP API connection:',e.message));
+if(token)loadMe();
+</script>
+</body>
+</html>

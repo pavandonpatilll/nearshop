@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEARSHOP Admin</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,Arial,sans-serif;background:#f3f7f4;color:#14251d;margin:0;padding:0}
+.wrap{max-width:1150px;margin:25px auto;padding:16px}
+.box{background:white;border:1px solid #dce8df;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 6px 20px #173d2b08}
+input{padding:13px;border:1px solid #cbd8d0;border-radius:10px;margin:7px 0;width:100%;max-width:380px;font-size:16px}
+button{padding:11px 16px;background:#087f5b;color:white;border:0;border-radius:10px;cursor:pointer;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:11px;border-bottom:1px solid #e4ebe6;white-space:nowrap}
+small{color:#68776f}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
+.stat{background:#e8f4ed;padding:15px;border-radius:12px;min-width:130px;flex:1}
+.hidden{display:none!important}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+h1{color:#087f5b}
+@media(max-width:600px){
+ .wrap{margin:8px auto;padding:10px}
+ .box{padding:14px;overflow:hidden}
+ h1{font-size:25px}
+ .table-wrap{overflow-x:auto}
+ table{font-size:12px}
+ td,th{padding:8px}
+ button{min-height:42px}
+ input{max-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>NEARSHOP Admin</h1>
+
+<div class="box" id="login">
+<h3>Admin login</h3>
+<input id="mobile" placeholder="Admin username">
+<input id="password" type="password" placeholder="Admin password">
+<button onclick="doLogin()">Login</button>
+<p id="msg"></p>
+</div>
+
+<div id="dash" class="hidden">
+<div class="box">
+<button onclick="loadData()">Refresh dashboard</button>
+<button onclick="logout()">Logout</button>
+<div class="stats" id="stats"></div>
+</div>
+<div class="box"><h3>Registered shops</h3><div id="shops" class="table-wrap"></div></div>
+<div class="box"><h3>Customers</h3><div id="customers" class="table-wrap"></div></div>
+<div class="box"><h3>Latest requests</h3><div id="requests" class="table-wrap"></div></div>
+</div>
+</div>
+
+<script>
+const isLiveServer=['5500','5501','5502','5503'].includes(location.port);
+const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'http://127.0.0.1:8000':'')).replace(/\/$/,'');
+function apiUrl(url){return API_BASE+url;}
+let token=localStorage.getItem('nearshop_admin_token')||'';
+async function readResponse(r){const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch{d={detail:`Server returned non-JSON response (HTTP ${r.status}). Check FastAPI at ${API_BASE||location.origin}.`}}if(!r.ok)throw Error(d.detail||`Request failed (HTTP ${r.status})`);return d;}
+async function req(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token};return readResponse(await fetch(apiUrl(url),opts));}
+
+async function doLogin(){
+ try{
+  let r=await fetch(apiUrl('/api/login'),{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    mobile:document.getElementById('mobile').value,
+    password:document.getElementById('password').value
+   })
+  });
+  let d=await r.json();
+  if(!r.ok)throw Error(d.detail||'Login failed');
+  if(d.user.role!=='admin')throw Error('Admin account required');
+  token=d.token;
+  localStorage.setItem('nearshop_admin_token',token);
+  await loadData();
+ }catch(e){document.getElementById('msg').textContent=e.message}
+}
+
+async function loadData(){
+ try{
+  let d=await req('/api/admin/overview');
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+
+  document.getElementById('stats').innerHTML=[
+   ['Customers',d.customers],
+   ['Shops',d.shops],
+   ['Products',d.products],
+   ['Requests',d.requests]
+  ].map(x=>`<div class="stat"><small>${x[0]}</small><h2>${x[1]}</h2></div>`).join('');
+
+  document.getElementById('shops').innerHTML=
+   '<table><tr><th>Shop</th><th>Owner</th><th>Mobile</th><th>Address</th><th>Status</th><th>Action</th></tr>'+
+   d.shop_list.map(s=>`<tr>
+    <td>${esc(s.shop_name||'')}</td>
+    <td>${esc(s.name)}</td>
+    <td>${esc(s.mobile)}</td>
+    <td>${esc(s.address||'')}</td>
+    <td>${s.verified?'Verified':'Pending'}</td>
+    <td>${s.verified?'—':`<button onclick="verify(${s.id})">Verify</button>`}</td>
+   </tr>`).join('')+'</table>';
+
+  document.getElementById('customers').innerHTML=
+   '<table><tr><th>Name</th><th>Mobile</th><th>Joined</th></tr>'+
+   d.customer_list.map(x=>`<tr>
+    <td>${esc(x.name)}</td>
+    <td>${esc(x.mobile)}</td>
+    <td>${new Date(x.created_at*1000).toLocaleString()}</td>
+   </tr>`).join('')+'</table>';
+
+  document.getElementById('requests').innerHTML=
+   '<table><tr><th>Customer</th><th>Shop</th><th>Product</th><th>Status</th></tr>'+
+   d.latest_requests.map(x=>`<tr>
+    <td>${esc(x.customer_name)}</td>
+    <td>${esc(x.shop_name)}</td>
+    <td>${esc(x.product_name)}</td>
+    <td>${esc(x.status)}</td>
+   </tr>`).join('')+'</table>';
+
+ }catch(e){
+  document.getElementById('msg').textContent=e.message;
+  logout();
+ }
+}
+
+async function verify(id){
+ try{
+  await req('/api/admin/shops/'+id+'/verify',{method:'PATCH'});
+  await loadData();
+ }catch(e){alert(e.message)}
+}
+
+function logout(){
+ token='';
+ localStorage.removeItem('nearshop_admin_token');
+ document.getElementById('login').classList.remove('hidden');
+ document.getElementById('dash').classList.add('hidden');
+}
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+fetch(apiUrl('/api/health')).then(readResponse).then(()=>console.info('NEARSHOP API connected')).catch(e=>console.error(e.message));
+if(token)loadData();
+</script>
+</body>
+</html>
