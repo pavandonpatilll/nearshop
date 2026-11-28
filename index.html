@@ -225,7 +225,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 // FastAPI serves the website and API together in production. For VS Code Live Server,
 // automatically connect to the local FastAPI port 8000. An explicit ?api=... still wins.
 const isLiveServer=['5500','5501','5502','5503'].includes(location.port);
-const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'http://127.0.0.1:8000':'')).replace(/\/$/,'');
+const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'https://nearshop-4rgt.onrender.com':'')).replace(/\/$/,'');
 function apiUrl(url){return API_BASE+url;}
 let token=localStorage.getItem('nearshop_token')||'',me=null,currentLat=null,currentLng=null,shopLat=null,shopLng=null,authMode='login';
 const $=id=>document.getElementById(id);

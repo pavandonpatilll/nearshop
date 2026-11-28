@@ -58,7 +58,7 @@ h1{color:#087f5b}
 
 <script>
 const isLiveServer=['5500','5501','5502','5503'].includes(location.port);
-const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'http://127.0.0.1:8000':'')).replace(/\/$/,'');
+const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'https://nearshop-4rgt.onrender.com':'')).replace(/\/$/,'');
 function apiUrl(url){return API_BASE+url;}
 let token=localStorage.getItem('nearshop_admin_token')||'';
 async function readResponse(r){const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch{d={detail:`Server returned non-JSON response (HTTP ${r.status}). Check FastAPI at ${API_BASE||location.origin}.`}}if(!r.ok)throw Error(d.detail||`Request failed (HTTP ${r.status})`);return d;}
