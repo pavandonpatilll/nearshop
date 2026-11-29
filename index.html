@@ -222,10 +222,11 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 <footer>NEARSHOP · Local discovery platform · Share location and contact details only with your permission.</footer>
 
 <script>
-// FastAPI serves the website and API together in production. For VS Code Live Server,
-// automatically connect to the local FastAPI port 8000. An explicit ?api=... still wins.
+// Separate deployment: Static Site frontend calls the FastAPI Web Service.
+// Explicit ?api=... or saved override wins; VS Code Live Server uses local FastAPI.
 const isLiveServer=['5500','5501','5502','5503'].includes(location.port);
-const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'https://nearshop-4rgt.onrender.com':'')).replace(/\/$/,'');
+const defaultApiBase=isLiveServer?'http://127.0.0.1:8000':'https://nearshop-4rgt.onrender.com';
+const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||defaultApiBase).replace(/\/$/,'');
 function apiUrl(url){return API_BASE+url;}
 let token=localStorage.getItem('nearshop_token')||'',me=null,currentLat=null,currentLng=null,shopLat=null,shopLng=null,authMode='login';
 const $=id=>document.getElementById(id);

@@ -12,8 +12,6 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Depends, Header, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 try:
@@ -43,7 +41,17 @@ if cloudinary and CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_AP
 app = FastAPI(title="NEARSHOP API", version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://nearshop-1.onrender.com",
+        "http://localhost:5500",
+        "http://localhost:5501",
+        "http://localhost:5502",
+        "http://localhost:5503",
+        "http://127.0.0.1:5500",
+        "http://127.0.0.1:5501",
+        "http://127.0.0.1:5502",
+        "http://127.0.0.1:5503",
+    ],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -484,13 +492,19 @@ def verify_shop(shop_id: int, user=Depends(require_role("admin"))):
 
 @app.get("/")
 def home():
-    return FileResponse(os.path.join(APP_DIR, "index.html"))
+    # Backend service root intentionally shows API information, not the frontend.
+    return {
+        "service": "NEARSHOP API",
+        "status": "running",
+        "health": "/api/health",
+        "docs": "/docs"
+    }
 
 @app.get("/admin")
 def admin_page():
-    return FileResponse(os.path.join(APP_DIR, "admin.html"))
-
-# Static assets can be placed in /static if required in later versions.
-static_dir = os.path.join(APP_DIR, "static")
-if os.path.isdir(static_dir):
-    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+    # Keep the existing admin page route on the backend deployment.
+    from fastapi.responses import FileResponse
+    admin_file = os.path.join(APP_DIR, "admin.html")
+    if not os.path.isfile(admin_file):
+        raise HTTPException(404, "Admin page file is not deployed")
+    return FileResponse(admin_file)
