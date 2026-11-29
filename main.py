@@ -24,7 +24,7 @@ except Exception:
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.getenv("DB_PATH", os.path.join(APP_DIR, "nearshop.db"))
 SECRET_KEY = os.getenv("SECRET_KEY", "CHANGE_THIS_SECRET_KEY_BEFORE_DEPLOYMENT")
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_USERNAME = (os.getenv("ADMIN_USERNAME", "admin") or "admin").strip() or "admin"
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME", "")
 CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "")
@@ -130,12 +130,20 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_products_name ON products(name);
         CREATE INDEX IF NOT EXISTS idx_requests_shop ON requests(shop_id, created_at);
         """)
+        # Keep exactly the first admin account aligned with Render environment credentials.
+        # This also repairs deployments where an older admin row already existed with a stale password.
         if ADMIN_PASSWORD:
-            row = c.execute("SELECT id FROM users WHERE role='admin' LIMIT 1").fetchone()
-            if not row:
+            row = c.execute("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1").fetchone()
+            password_hash = hash_password(ADMIN_PASSWORD)
+            if row:
+                c.execute(
+                    "UPDATE users SET name=?, mobile=?, password_hash=? WHERE id=?",
+                    ("NEARSHOP Admin", ADMIN_USERNAME, password_hash, row["id"])
+                )
+            else:
                 c.execute(
                     "INSERT INTO users(role,name,mobile,password_hash,created_at) VALUES(?,?,?,?,?)",
-                    ("admin", "NEARSHOP Admin", ADMIN_USERNAME, hash_password(ADMIN_PASSWORD), int(time.time()))
+                    ("admin", "NEARSHOP Admin", ADMIN_USERNAME, password_hash, int(time.time()))
                 )
 
 def hash_password(password: str) -> str:

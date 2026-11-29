@@ -57,30 +57,38 @@ h1{color:#087f5b}
 </div>
 
 <script>
+// Static Site and backend /admin page both use the same FastAPI service.
 const isLiveServer=['5500','5501','5502','5503'].includes(location.port);
-const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||(isLiveServer?'https://nearshop-4rgt.onrender.com':'')).replace(/\/$/,'');
+const defaultApiBase=isLiveServer?'http://127.0.0.1:8000':'https://nearshop-4rgt.onrender.com';
+const API_BASE=(new URLSearchParams(location.search).get('api')||localStorage.getItem('nearshop_api_base')||defaultApiBase).replace(/\/$/,'');
 function apiUrl(url){return API_BASE+url;}
 let token=localStorage.getItem('nearshop_admin_token')||'';
 async function readResponse(r){const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch{d={detail:`Server returned non-JSON response (HTTP ${r.status}). Check FastAPI at ${API_BASE||location.origin}.`}}if(!r.ok)throw Error(d.detail||`Request failed (HTTP ${r.status})`);return d;}
 async function req(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token};return readResponse(await fetch(apiUrl(url),opts));}
 
 async function doLogin(){
+ const msg=document.getElementById('msg');
+ msg.textContent='Connecting...';
  try{
+  const username=document.getElementById('mobile').value.trim();
+  const password=document.getElementById('password').value;
+  if(!username||!password)throw Error('Enter admin username and password');
   let r=await fetch(apiUrl('/api/login'),{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({
-    mobile:document.getElementById('mobile').value,
-    password:document.getElementById('password').value
+    mobile:username,
+    password:password
    })
   });
-  let d=await r.json();
-  if(!r.ok)throw Error(d.detail||'Login failed');
-  if(d.user.role!=='admin')throw Error('Admin account required');
+  let d=await readResponse(r);
+  if(!d.user||d.user.role!=='admin'||!d.token)throw Error('Admin account required');
   token=d.token;
   localStorage.setItem('nearshop_admin_token',token);
-  await loadData();
- }catch(e){document.getElementById('msg').textContent=e.message}
+  const loaded=await loadData();
+  if(!loaded)return;
+  msg.textContent='';
+ }catch(e){msg.textContent=e.message||'Login failed. Please try again.'}
 }
 
 async function loadData(){
@@ -123,10 +131,11 @@ async function loadData(){
     <td>${esc(x.product_name)}</td>
     <td>${esc(x.status)}</td>
    </tr>`).join('')+'</table>';
-
+  return true;
  }catch(e){
-  document.getElementById('msg').textContent=e.message;
   logout();
+  document.getElementById('msg').textContent=e.message||'Unable to load admin dashboard.';
+  return false;
  }
 }
 
